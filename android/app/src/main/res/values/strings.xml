@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="account_type">com.poc.consumer.login</string>
+	<string name="app_name"><b>SharedDBConsumer</b></string>
+	<string name="app_package">com.poc.consumer</string>
+</resources>
