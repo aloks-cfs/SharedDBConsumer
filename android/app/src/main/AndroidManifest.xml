@@ -5,6 +5,22 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!--
+         Required to read from SharedDBProvider's ContactsContentProvider.
+         The permission is declared as protectionLevel="signature" in the
+         Provider app — both apps must be signed with the same key.
+    -->
+    <uses-permission android:name="com.poc.provider.READ_CONTACTS" />
+
+    <!--
+         Android 11+ (API 30+) package-visibility: without this <queries>
+         block the OS hides com.poc.provider from this process entirely,
+         and ContentResolver.query() returns null silently.
+    -->
+    <queries>
+        <package android:name="com.poc.provider" />
+    </queries>
+
     <application
         android:name=".MainApplication"
         android:allowBackup="false"

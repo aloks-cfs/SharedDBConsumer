@@ -69,6 +69,8 @@ class SearchScreen extends React.Component {
                     <View style={styles.navButtonsGroup}>
                       <NavImgButton icon='add' onPress={() => this.onAdd()} />
                       <NavImgButton icon='cloud-sync' iconType='material-community' onPress={() => this.onSync()} />
+                      {/* Navigate to the Provider data screen */}
+                      <NavImgButton icon='database' iconType='material-community' onPress={() => this.props.navigation.navigate('ProviderContacts')} />
                       <NavImgButton icon='logout' iconType='material-community' onPress={() => this.onLogout()} />
                     </View>
             )
