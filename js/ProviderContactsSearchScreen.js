@@ -28,6 +28,8 @@ class ProviderContactSearchScreen extends React.Component {
       isAdding: false,
       contacts: [],
       errorMsg: null,
+      fetchDurationMs: null,
+      fetchCount: 0,
     };
     this.changeSub = null;
 
@@ -39,13 +41,33 @@ class ProviderContactSearchScreen extends React.Component {
     this.selectContact = this.selectContact.bind(this);
     this.extractKey = this.extractKey.bind(this);
     this.renderRow = this.renderRow.bind(this);
+    this.updateHeader = this.updateHeader.bind(this);
   }
 
   componentDidMount() {
     console.log(TAG, 'mounted');
 
+    this.updateHeader();
+    this.fetchContacts('initial');
+    this.changeSub = providerContacts.addChangeListener(this.onProviderChanged);
+  }
+
+  // Build the header with the title and a smaller timing subtitle underneath.
+  // The subtitle updates on every fetch.
+  updateHeader() {
+    const { fetchDurationMs, fetchCount } = this.state;
     this.props.navigation.setOptions({
-      title: 'Data from Provider',
+      headerTitle: () => (
+        <View style={styles.headerTitleContainer}>
+          <Text style={styles.headerTitleText}>Data from Provider</Text>
+          {fetchDurationMs != null && (
+            <Text style={styles.headerSubtitleText}>
+              Time to Fetch : {fetchDurationMs}ms for {fetchCount} record
+              {fetchCount !== 1 ? 's' : ''}
+            </Text>
+          )}
+        </View>
+      ),
       headerRight: () => (
         <View style={styles.headerButtons}>
           <NavImgButton icon="add" onPress={this.onAdd} />
@@ -57,8 +79,6 @@ class ProviderContactSearchScreen extends React.Component {
         </View>
       ),
     });
-    this.fetchContacts('initial');
-    this.changeSub = providerContacts.addChangeListener(this.onProviderChanged);
   }
 
   componentWillUnmount() {
@@ -75,10 +95,21 @@ class ProviderContactSearchScreen extends React.Component {
       isRefreshing: reason === 'pullToRefresh',
       errorMsg: null,
     });
+    const startTime = Date.now();
     try {
       const contacts = await providerContacts.queryContacts();
-      console.log(TAG, 'fetchContacts got', contacts.length);
-      this.setState({ contacts, isLoading: false, isRefreshing: false });
+      const durationMs = Date.now() - startTime;
+      console.log(TAG, 'fetchContacts got', contacts.length, 'in', durationMs, 'ms');
+      this.setState(
+        {
+          contacts,
+          isLoading: false,
+          isRefreshing: false,
+          fetchDurationMs: durationMs,
+          fetchCount: contacts.length,
+        },
+        this.updateHeader,
+      );
     } catch (err) {
       console.error(TAG, 'fetchContacts error:', err);
       this.setState({
@@ -252,6 +283,20 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
   },
   headerButtons: { flexDirection: 'row' },
+  headerTitleContainer: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+  },
+  headerTitleText: {
+    color: 'white',
+    fontSize: 26,
+    fontWeight: 'bold',
+  },
+  headerSubtitleText: {
+    color: '#fff',
+    fontSize: 11,
+    paddingLeft: 8,
+  },
   loadingText: {
     marginTop: 12,
     fontSize: 15,
